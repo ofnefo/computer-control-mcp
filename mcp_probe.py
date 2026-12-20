@@ -16,11 +16,14 @@ async def main():
         async with ClientSession(read, write) as session:
             await session.initialize()
             names = sorted(t.name for t in (await session.list_tools()).tools)
-            assert len(names) == 9, names
+            expected = 'acquire action input observe query release renew replay route screenshot status windows'
+            assert names == ['computer_' + name for name in expected.split()], names
+            plan = await session.call_tool('computer_route', {'app': 'Excel', 'available_mcp': ['excel-mcp']})
+            assert not plan.is_error and plan.structured_content['matched'] == ['excel-mcp'], plan
             status = await session.call_tool('computer_status', {})
-            assert not status.is_error, status
+            assert not status.is_error and status.structured_content['available'], 'Backend unavailable'
             windows = await session.call_tool('computer_windows', {})
-            assert not windows.is_error, windows
+            assert not windows.is_error and windows.structured_content['ok'], 'Could not list windows'
             print(json.dumps({'ok':True,'tools':names,'status_ok':True,'windows_ok':True}))
 
 

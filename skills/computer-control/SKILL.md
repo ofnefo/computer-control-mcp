@@ -10,6 +10,8 @@ Run on the Windows host with the application in its interactive session. Remote 
 
 ## Choose the shortest reliable route
 
+Use `computer_route` with actual client server IDs to find an app workflow. Verify the specific tool with a read-only call before use. See [application workflows, query and replay](references/workflows.md) for examples and recovery.
+
 | Task | Route |
 | --- | --- |
 | Files, Git, builds, system information | Existing CLI/API, no GUI |
@@ -54,7 +56,7 @@ Feed a JSON request on stdin (PowerShell here-string or a private local file); d
 {"command":"windows"}
 ```
 
-Commands: `status`, `windows`, `acquire`, `observe`, `action`, `screenshot`, `physical`, `renew`, `release`. For renew/release the CLI key is `resource` (the window_id). Other keys match MCP. Keep entered data and screenshots out of Git/logs; captures are local under `%LOCALAPPDATA%/computer-control-mcp/captures` (or `COMPUTER_CONTROL_STATE/captures`).
+Commands include `route`, `status`, `windows`, `acquire`, `observe`, `query`, `action`, `replay`, `screenshot`, `physical`, `renew` and `release`. For renew/release the CLI key is `resource` (the window_id). Other keys match MCP. Keep entered data, recipes and screenshots out of Git and logs.
 
 ## Acceptance
 

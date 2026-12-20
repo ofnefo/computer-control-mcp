@@ -6,6 +6,9 @@ state/
 captures/
 *.db
 *.db-*
+*.sqlite3
+*.sqlite3-*
+recipes/
 .env
 .env.*
 *.log

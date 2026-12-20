@@ -2,7 +2,9 @@
 
 A Windows MCP server and companion agent skill for sharing a desktop with a human and other agents. Select an exact window, reserve it, inspect its accessibility tree, act through semantic controls, verify, and release.
 
-- Nine MCP tools, plus a JSON-over-stdin CLI.
+- Twelve MCP tools and a JSON-over-stdin CLI.
+- A local routing guide for 68 application and workflow profiles, with client-supplied MCP inventory.
+- Scoped UI searches and reusable, parameterized actions with a dry run.
 - Per-window leases with process identity checks and cross-process locking.
 - Background semantic actions without automatic focus changes.
 - Guarded physical input only when the target is already foreground and the user has been idle for at least five seconds.
@@ -66,6 +68,9 @@ Optional environment variables (set identically in every client):
 
 ## Agent workflow
 
+Start with [application workflows, targeted reads and a runnable fixture recipe](skills/computer-control/references/workflows.md).
+The route planner suggests application-specific paths and verification steps. Dedicated integrations are optional and installed separately.
+
 1. Prefer an application's API, CLI or dedicated integration when available.
 2. Call `computer_status` and `computer_windows`; identify the exact `w-<HWND>` by title, process and app.
 3. Call `computer_acquire` with a stable owner ID. Keep its token private. A busy lease is not yours to release.
@@ -77,6 +82,9 @@ Optional environment variables (set identically in every client):
 
 | Tool | Operation |
 | --- | --- |
+| `computer_route` | List profiles or match an app against supplied MCP server IDs |
+| `computer_query` | Find controls, read a property, test a state or wait within a lease |
+| `computer_replay` | List, inspect, save, delete, dry-run or run local recipes |
 | `computer_status` | Backend availability, user presence and leases |
 | `computer_windows` | Visible windows and identities |
 | `computer_acquire` | Reserve one window for 5–300 seconds |
@@ -90,13 +98,14 @@ Optional environment variables (set identically in every client):
 ## CLI and checks
 
 ```powershell
+'{"command":"route","app":"REAPER","available_mcp":["reaper"]}' | .venv/Scripts/python.exe -X utf8 -B engine.py
 '{"command":"status"}' | .venv/Scripts/python.exe -X utf8 -B engine.py
 '{"command":"windows"}' | .venv/Scripts/python.exe -X utf8 -B engine.py
 ```
 
-CLI commands: `status`, `windows`, `acquire`, `observe`, `action`, `screenshot`, `physical`, `renew`, `release`. The CLI uses `resource` for renew/release, where MCP uses `window_id`. Pass entered text and tokens through stdin, never command arguments.
+CLI commands include `route`, `status`, `windows`, `acquire`, `observe`, `query`, `action`, `replay`, `screenshot`, `physical`, `renew` and `release`. The CLI uses `resource` for renew/release, where MCP uses `window_id`. Pass entered text and tokens through stdin. Use only non-sensitive query filters and recipe labels because the backend receives them as arguments.
 
-`test_control.py` checks competing leases, expiration during operations, ownership, identity changes, foreground activity, stdin text delivery and guarded input. `mcp_probe.py` initializes the real stdio server, checks all nine tools and calls status/windows without interacting with apps.
+`test_control.py` checks routing, leases, identity changes, presence, guarded input, scoped queries and replay failure modes. `mcp_probe.py` initializes the real stdio server, checks all twelve tool names and calls route, status and windows without modifying apps.
 
 For an opt-in live UI test, launch `fixture.ps1` with Windows PowerShell in the interactive session, then run `.venv/Scripts/python.exe probe.py`. The fixture does not activate itself and closes after 180 seconds. The probe targets only its exact fixture title, changes a text field, invokes its button and checks the result while verifying foreground and cursor are unchanged. It writes an acceptance record and screenshot into the private state folder. Do not run it against another user's fixture.
 
